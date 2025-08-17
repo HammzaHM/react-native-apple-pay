@@ -5,19 +5,8 @@
 # 🚨 Important notice 🚨
 
 This project is no longer maintained. The good news is that the landscape of payments on React Native has massively changed in the last few years. There is still room for this repo to evolve which I'll detail below, but first I would like to direct your attention to well-funded and well-maintained alternatives that will give you fewer grey hairs.
-
-## Stripe
-- Stripe has released an official React Native SDK supporting Apple Pay that has a huge team of paid engineers behind it.
-- It has also been included in the [Expo managed environment](https://docs.expo.dev/versions/latest/sdk/stripe/), which means it works on Expo Go. Huge achievement.
-- For a bug free experience and easy integration I strongly recommend you use [@stripe/stripe-react-native](https://github.com/stripe/stripe-react-native) on any new projects.
-- More information and discussion in this issue: https://github.com/naoufal/react-native-payments/issues/335
  
 ## Community forks and alternatives
-
-### Braintree
-- At time of writing, there an actively maintained Braintree RN SDK.
-- Check it out: https://github.com/ekreative/react-native-braintree
-- More information and discussion in this issue: https://github.com/naoufal/react-native-payments/issues/405
 
 ### Other forks
 - Most notably there is a long running active fork of this library by Appfolio.
@@ -28,7 +17,6 @@ This project is no longer maintained. The good news is that the landscape of pay
 
 The scope of this library should probably change to:
 
-- Support networks and products unavailable within Stripe
 - Stick to the principles of the PaymentRequest open interface
 
 If you want to own that direction, please get in touch.
@@ -91,28 +79,6 @@ https://www.youtube.com/watch?v=XrmUuir9OHc&t=652
 Down below we have a detailed specification for PaymentRequest and instructions for configuring Apple Pay and Google Pay, which is hopefully enough to get you started.
 
 We also have some legacy example projects in the `examples` directory that will be rewritten soon and linked above.
-
-Bear with us while we organize things a bit.
-
-# Roadmap
-
-## Completed
-
-- Apple Pay Stripe
-
-## Completed, untested
-
-- Apple Pay Braintree
-- Google Pay (Stripe, Braintree)
-- Web
-
-## In progress
-
-- Stripe: Payment Intents (for SCA)
-
-## Planned
-
-- Tutorial docs
 
 Naoufal, the original author of this library, has done a lot of the hard work integrating iOS, Android, Web platforms and Stripe and Braintree gateways.
 
@@ -447,22 +413,6 @@ const DETAILS = {
     amount: { currency: 'USD', value: '15.00' }
   }
 };
-```
-
-Lastly, you'll need to register event listeners for when a user selects a `shippingAddress` and/or a `shippingOption`.  In the callback each event, you'll need to provide new `PaymentDetails` that will update your PaymentRequest.
-
-```es6
-paymentRequest.addEventListener('shippingaddresschange', e => {
-  const updatedDetails = getUpdatedDetailsForShippingAddress(paymentRequest.shippingAddress;
-
-  e.updateWith(updatedDetails);
-});
-
-paymentRequest.addEventListener('shippingoptionchange', e => {
-  const updatedDetails = getUpdatedDetailsForShippingOption(paymentRequest.shippingOption);
-
-  e.updateWith(updatedDetails);
-});
 ```
 
 For a deeper dive on handling shipping in Payment Request, checkout Google's _[Shipping in Payment Request](https://developers.google.com/web/fundamentals/discovery-and-monetization/payment-request/deep-dive-into-payment-request#shipping_in_payment_request_api)_.

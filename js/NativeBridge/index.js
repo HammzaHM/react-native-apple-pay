@@ -7,25 +7,27 @@ const { ReactNativePayments } = NativeModules;
 
 const IS_ANDROID = Platform.OS === 'android';
 
-const NativePayments: {
-  canMakePayments: boolean,
-  canMakePaymentsUsingNetworks: boolean,
-  supportedGateways: Array<string>,
-  createPaymentRequest: PaymentDetailsBase => Promise<any>,
-  handleDetailsUpdate: PaymentDetailsBase => Promise<any>,
-  show: () => Promise<any>,
-  abort: () => Promise<any>,
-  complete: PaymentComplete => Promise<any>,
-  getFullWalletAndroid: string => Promise<any>
-} = {
+
+const RNPayments = IS_ANDROID ? { 
+  canMakePayments: () => Promise.resolve(false),
+  canMakePaymentsUsingNetworks: () => Promise.resolve(false),
+  createPaymentRequest: () => Promise.resolve(),
+  handleDetailsUpdate: () => Promise.resolve(),
+  show: () => Promise.resolve(),
+  abort: () => Promise.resolve(),
+  complete: () => Promise.resolve(),
+  getFullWalletAndroid: () => Promise.resolve()
+ } : ReactNativePayments;
+
+const NativePayments = {
   supportedGateways: IS_ANDROID
     ? ['stripe', 'braintree'] // On Android, Payment Gateways are supported out of the gate.
-    : ReactNativePayments ? ReactNativePayments.supportedGateways : [],
+    : RNPayments ? RNPayments.supportedGateways : [],
 
-  canMakePayments(methodData: object) {
+  canMakePayments(methodData) {
     return new Promise((resolve, reject) => {
       if (IS_ANDROID) {
-        ReactNativePayments.canMakePayments(
+        RNPayments.canMakePayments(
           methodData,
           (err) => reject(err),
           (canMakePayments) => resolve(true)
@@ -35,7 +37,7 @@ const NativePayments: {
       }
 
       // On iOS, canMakePayments is exposed as a constant.
-      resolve(ReactNativePayments.canMakePayments);
+      resolve(RNPayments.canMakePayments);
     });
   },
 
@@ -50,7 +52,7 @@ const NativePayments: {
         resolve(false);
       }
 
-      ReactNativePayments.canMakePaymentsUsingNetworks(
+      RNPayments.canMakePaymentsUsingNetworks(
         usingNetworks,
         (err, data) => resolve(data)
       );
@@ -66,7 +68,7 @@ const NativePayments: {
         return resolve();
       }
 
-      ReactNativePayments.createPaymentRequest(
+      RNPayments.createPaymentRequest(
         methodData,
         details,
         options,
@@ -90,7 +92,7 @@ const NativePayments: {
         return;
       }
 
-      ReactNativePayments.handleDetailsUpdate(details, err => {
+      RNPayments.handleDetailsUpdate(details, err => {
         if (err) return reject(err);
 
         resolve();
@@ -101,7 +103,7 @@ const NativePayments: {
   show(methodData, details, options = {}) {
     return new Promise((resolve, reject) => {
       if (IS_ANDROID) {
-        ReactNativePayments.show(
+        RNPayments.show(
           methodData,
           details,
           options,
@@ -112,7 +114,7 @@ const NativePayments: {
         return;
       }
 
-      ReactNativePayments.show((err, paymentToken) => {
+      RNPayments.show((err, paymentToken) => {
         if (err) return reject(err);
 
         resolve(true);
@@ -129,7 +131,7 @@ const NativePayments: {
         return;
       }
 
-      ReactNativePayments.abort(err => {
+      RNPayments.abort(err => {
         if (err) return reject(err);
 
         resolve(true);
@@ -146,7 +148,7 @@ const NativePayments: {
         return;
       }
 
-      ReactNativePayments.complete(paymentStatus, err => {
+      RNPayments.complete(paymentStatus, err => {
         if (err) return reject(err);
 
         resolve(true);
@@ -154,7 +156,7 @@ const NativePayments: {
     });
   },
 
-  getFullWalletAndroid(googleTransactionId: string, paymentMethodData: object, details: object): Promise<string> {
+  getFullWalletAndroid(googleTransactionId, paymentMethodData, details) {
     return new Promise((resolve, reject) => {
       if (!IS_ANDROID) {
         reject(new Error('This method is only available on Android.'));
@@ -162,7 +164,7 @@ const NativePayments: {
         return;
       }
 
-      ReactNativePayments.getFullWalletAndroid(
+      RNPayments.getFullWalletAndroid(
         googleTransactionId,
         paymentMethodData,
         details,

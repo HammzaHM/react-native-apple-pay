@@ -4,7 +4,7 @@
 import type {
   PaymentComplete,
   PaymentDetailsInit,
-  PaymentAddress
+  PaymentAddress,
 } from './types';
 
 // Modules
@@ -13,13 +13,21 @@ import NativePayments from '../NativeBridge';
 export default class PaymentResponse {
   // Internal Slots
   _requestId: string;
+
   _methodName: string;
+
   _details: PaymentDetailsInit;
+
   _shippingAddress: null | PaymentAddress;
+
   _shippingOption: null | string;
+
   _payerName: null | string;
+
   _payerPhone: null | string;
+
   _payerEmail: null | string;
+
   _completeCalled: boolean;
 
   constructor(paymentResponse: Object) {

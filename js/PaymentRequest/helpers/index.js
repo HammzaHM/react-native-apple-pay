@@ -1,10 +1,12 @@
 import type {
   PaymentDetailsInit,
   PaymentItem,
-  PaymentShippingOption
+  PaymentShippingOption,
 } from '../types';
 
-import { isDecimal, isFloat, isInt, toFloat, toInt } from 'validator';
+import {
+  isDecimal, isFloat, isInt, toFloat, toInt, 
+} from 'validator';
 import { DOMException, ConstructorError } from '../errors';
 
 type AmountValue = string | number;
@@ -18,7 +20,7 @@ function isString(value) {
 }
 
 export function isValidDecimalMonetaryValue(
-  amountValue: AmountValue | any
+  amountValue: AmountValue | any,
 ): boolean {
   if (!isNumber(amountValue) && !isString(amountValue)) {
     return false;
@@ -54,34 +56,32 @@ export function toString(amountValue: AmountValue) {
 }
 
 export function convertObjectAmountToString(
-  objectWithAmount: PaymentItem | PaymentShippingOption
+  objectWithAmount: PaymentItem | PaymentShippingOption,
 ): PaymentItem | PaymentShippingOption {
   return Object.assign({}, objectWithAmount, {
     amount: Object.assign({}, {
       value: toString(objectWithAmount.amount.value),
-      currency: objectWithAmount.amount.currency
-    })
+      currency: objectWithAmount.amount.currency,
+    }),
   });
 }
 
 export function convertDetailAmountsToString(
-  details: PaymentDetailsInit
+  details: PaymentDetailsInit,
 ): PaymentDetailsInit {
   const nextDetails = Object.keys(details).reduce((acc, key) => {
     if (key === 'total') {
       return Object.assign({}, acc, {
-        [key]: convertObjectAmountToString(details[key])
+        [key]: convertObjectAmountToString(details[key]),
       });
     }
 
     if (
-      Array.isArray(details[key]) &&
-      (key === 'displayItems' || key === 'shippingOptions')
+      Array.isArray(details[key])
+      && (key === 'displayItems' || key === 'shippingOptions')
     ) {
       return Object.assign({}, acc, {
-        [key]: details[key].map(paymentItemOrShippingOption =>
-          convertObjectAmountToString(paymentItemOrShippingOption)
-        )
+        [key]: details[key].map(paymentItemOrShippingOption => convertObjectAmountToString(paymentItemOrShippingOption)),
       });
     }
 
@@ -93,14 +93,11 @@ export function convertDetailAmountsToString(
 
 export function getPlatformMethodData(
   methodData: Array<PaymentMethodData>,
-  platformOS: 'ios' | 'android'
+  platformOS: 'ios' | 'android',
 ) {
-  const platformSupportedMethod =
-    platformOS === 'ios' ? 'apple-pay' : 'android-pay';
+  const platformSupportedMethod = platformOS === 'ios' ? 'apple-pay' : 'android-pay';
 
-  const platformMethod = methodData.find(paymentMethodData =>
-    paymentMethodData.supportedMethods.includes(platformSupportedMethod)
-  );
+  const platformMethod = methodData.find(paymentMethodData => paymentMethodData.supportedMethods.includes(platformSupportedMethod));
 
   if (!platformMethod) {
     throw new DOMException('The payment method is not supported');
@@ -118,7 +115,7 @@ export function validateTotal(total, errorType = Error): void {
     throw new errorType(`required member total is undefined.`);
   }
 
-  const hasTotal = total && total.amount && (total.amount.value || total.amount.value === 0)
+  const hasTotal = total && total.amount && (total.amount.value || total.amount.value === 0);
   // Check that there is a total
   if (!hasTotal) {
     throw new errorType(`Missing required member(s): amount, label.`);
@@ -129,7 +126,7 @@ export function validateTotal(total, errorType = Error): void {
   // Check that total is a valid decimal monetary value.
   if (!isValidDecimalMonetaryValue(totalAmountValue)) {
     throw new errorType(
-      `'${totalAmountValue}' is not a valid amount format for total`
+      `'${totalAmountValue}' is not a valid amount format for total`,
     );
   }
 
@@ -145,24 +142,24 @@ export function validatePaymentMethods(methodData): Array {
     throw new ConstructorError(`At least one payment method is required`);
   }
 
-  let serializedMethodData = [];
+  const serializedMethodData = [];
   // Check that each payment method has at least one payment method identifier
   methodData.forEach(paymentMethod => {
     if (paymentMethod.supportedMethods === undefined) {
       throw new ConstructorError(
-        `required member supportedMethods is undefined.`
+        `required member supportedMethods is undefined.`,
       );
     }
 
     if (!Array.isArray(paymentMethod.supportedMethods)) {
       throw new ConstructorError(
-        `required member supportedMethods is not iterable.`
+        `required member supportedMethods is not iterable.`,
       );
     }
 
     if (paymentMethod.supportedMethods.length < 1) {
       throw new ConstructorError(
-        `Each payment method needs to include at least one payment method identifier`
+        `Each payment method needs to include at least one payment method identifier`,
       );
     }
 
@@ -189,7 +186,7 @@ export function validateDisplayItems(displayItems, errorType = Error): void {
 
       if (!isValidDecimalMonetaryValue(amountValue)) {
         throw new errorType(
-          `'${amountValue}' is not a valid amount format for display items`
+          `'${amountValue}' is not a valid amount format for display items`,
         );
       }
     });
@@ -201,13 +198,13 @@ export function validateShippingOptions(details, errorType = Error): void {
     return undefined;
   }
 
-  let selectedShippingOption = null;
+  const selectedShippingOption = null;
   if (!Array.isArray(details.shippingOptions)) {
     throw new errorType(`Iterator getter is not callable.`);
   }
 
   if (details.shippingOptions) {
-    let seenIDs = [];
+    const seenIDs = [];
 
     details.shippingOptions.forEach((shippingOption: PaymentShippingOption) => {
       if (shippingOption.id === undefined) {
@@ -223,7 +220,7 @@ export function validateShippingOptions(details, errorType = Error): void {
       const amountValue = shippingOption.amount.value;
       if (!isValidDecimalMonetaryValue(amountValue)) {
         throw new errorType(
-          `'${amountValue}' is not a valid amount format for shippingOptions`
+          `'${amountValue}' is not a valid amount format for shippingOptions`,
         );
       }
 
@@ -231,7 +228,7 @@ export function validateShippingOptions(details, errorType = Error): void {
       if (seenIDs.includes(shippingOption.id)) {
         details.shippingOptions = [];
         console.warn(
-          `[ReactNativePayments] Duplicate shipping option identifier '${shippingOption.id}' is treated as an invalid address indicator.`
+          `[ReactNativePayments] Duplicate shipping option identifier '${shippingOption.id}' is treated as an invalid address indicator.`,
         );
 
         return undefined;
@@ -255,7 +252,7 @@ export function getSelectedShippingOption(shippingOptions) {
   }
 
   const selectedShippingOption = shippingOptions.find(
-    shippingOption => shippingOption.selected
+    shippingOption => shippingOption.selected,
   );
 
   // Return selectedShippingOption id
@@ -282,8 +279,8 @@ export function hasGatewayConfig(platformMethodData = {}) {
   }
 
   if (
-    typeof platformMethodData.paymentMethodTokenizationParameters.parameters !==
-    'object'
+    typeof platformMethodData.paymentMethodTokenizationParameters.parameters
+    !== 'object'
   ) {
     return false;
   }
@@ -312,7 +309,7 @@ export function getGatewayName(platformMethodData) {
 export function validateGateway(selectedGateway = '', supportedGateways = []) {
   if (!supportedGateways.includes(selectedGateway)) {
     throw new ConstructorError(
-      `"${selectedGateway}" is not a supported gateway. Visit https://goo.gl/fsxSFi for more info.`
+      `"${selectedGateway}" is not a supported gateway. Visit https://goo.gl/fsxSFi for more info.`,
     );
   }
 }

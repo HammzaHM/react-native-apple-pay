@@ -12,15 +12,15 @@
 
 @interface ReactNativePayments : NSObject <RCTBridgeModule, PKPaymentAuthorizationViewControllerDelegate>
 
-@property (nonatomic, strong) RCTResponseSenderBlock callback;
-@property (nonatomic, strong) PKPaymentRequest *paymentRequest;
-@property (nonatomic, strong) NSDictionary *initialOptions;
-@property (nonatomic, strong) GatewayManager *gatewayManager;
-@property BOOL *hasGatewayParameters;
-@property (nonatomic, strong) PKPaymentAuthorizationViewController *viewController;
-@property (nonatomic, copy) void (^completion)(PKPaymentAuthorizationStatus);
-@property (nonatomic, copy) void (^shippingContactCompletion)(PKPaymentAuthorizationStatus, NSArray<PKShippingMethod *> * _Nonnull, NSArray<PKPaymentSummaryItem *> * _Nonnull);
-@property (nonatomic, copy) void (^shippingMethodCompletion)(PKPaymentAuthorizationStatus, NSArray<PKPaymentSummaryItem *> * _Nonnull);
+@property (nonatomic, strong) RCTResponseSenderBlock _Nullable callback;
+@property (nonatomic, strong) PKPaymentRequest * _Nonnull paymentRequest;
+@property (nonatomic, strong) NSDictionary * _Nonnull initialOptions;
+@property (nonatomic, strong) GatewayManager * _Nonnull gatewayManager;
+@property BOOL * _Nonnull hasGatewayParameters;
+@property (nonatomic, strong) PKPaymentAuthorizationViewController * _Nonnull viewController;
+@property (nonatomic, copy) void (^ _Nonnull completion)(PKPaymentAuthorizationStatus);
+@property (nonatomic, copy) void (^ _Nullable shippingContactCompletion)(PKPaymentAuthorizationStatus, NSArray<PKShippingMethod *> * _Nonnull, NSArray<PKPaymentSummaryItem *> * _Nonnull);
+@property (nonatomic, copy) void (^ _Nullable shippingMethodCompletion)(PKPaymentAuthorizationStatus, NSArray<PKPaymentSummaryItem *> * _Nonnull);
 
 // Private methods
 - (NSArray *_Nonnull)getSupportedNetworksFromMethodData:(NSDictionary *_Nonnull)methodData;
